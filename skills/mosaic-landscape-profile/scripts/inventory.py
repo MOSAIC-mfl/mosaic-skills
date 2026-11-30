@@ -123,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
             f"No layers.json at {layers_file}. Ask the person for the list of layers instead (references/recipes.md)."
         )
         return 2
-    reg = json.loads(layers_file.read_text(encoding="utf-8"))
+    reg = json.loads(layers_file.read_text(encoding="utf-8-sig"))
     layers = reg.get("layers", reg) if isinstance(reg, dict) else reg
     rows, out = [], []
     for layer in layers:
@@ -158,10 +158,10 @@ def main(argv: list[str] | None = None) -> int:
     story = meta / "story_chapters.json"
     studies = meta / "studies.json"
     extras = {
-        "story_chapters": len(json.loads(story.read_text(encoding="utf-8")).get("chapters", []))
+        "story_chapters": len(json.loads(story.read_text(encoding="utf-8-sig")).get("chapters", []))
         if story.exists()
         else 0,
-        "study_cards": len(json.loads(studies.read_text(encoding="utf-8")).get("stories", []))
+        "study_cards": len(json.loads(studies.read_text(encoding="utf-8-sig")).get("stories", []))
         if studies.exists()
         else 0,
         "data": data_roots(args.source) if args.source else {},

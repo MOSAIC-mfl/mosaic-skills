@@ -106,7 +106,7 @@ def _usable(saved: dict[str, str]) -> bool:
 def workspace(args: Namespace) -> Workspace:
     saved: dict[str, str] = {}
     if CONFIG.exists():
-        saved = json.loads(CONFIG.read_text(encoding="utf-8"))
+        saved = json.loads(CONFIG.read_text(encoding="utf-8-sig"))
     if not _usable(saved):  # no setup.py on this computer, or its paths are elsewhere (a virtual machine)
         found = discover()
         if args.standard or args.catalog:  # paths given by hand: do not mix in other checkouts
