@@ -23,6 +23,24 @@ Before writing code, check `modules.md` and the website's `frontend/docs/landsca
 once more: the option may exist. Tell the person, in plain words, what will be added and that it
 goes to the website team for review.
 
+### When the person brings an explorer of their own with many layers
+
+Compare each layer with the modules before writing anything (their code, e.g. `climate.js`,
+against `modules.md` and the renderer it would use), and give the person a table: layer, whether
+it works with configuration only, what is missing. Then work in phases, each its own pull request:
+
+1. **Catalogue first, with what already works.** Leave out a layer the website would draw
+   *wrongly* (a wrong number is worse than a missing layer), and say why.
+2. **Small, generic website changes** (options on existing modules), then a catalogue pull request
+   that adds the layers that needed them, depending on the website one.
+3. **A new kind of module last**, on its own. Before building one, check whether existing modules
+   cover the need well enough (IND-CH's active fires: `year-tiles` + `region-series` with
+   `kpi_year` instead of a new grid-of-counts module), and write down what was left for later in the
+   website docs.
+
+Known gaps (not built yet): seasons that cross the year in `climate-grid`; year labels of their own
+on the `year-tiles` time bar (`2017–18`); class emphasis in story maps; a grid-of-counts layer.
+
 ## 2. Core module or profile plugin?
 
 - **Core** (registered for every profile) when other landscapes could use it: a new kind of layer,
@@ -73,7 +91,13 @@ Where things are (read the file headers; they explain each part):
   the tokens, no new npm packages (ask the developers if one seems necessary).
 - Accessible controls: `<button type="button">` with a visible label or `aria-label`, keyboard
   reachable, `Esc` closes pop-ups like the existing ones.
-- English texts; texts that come from the profile are configuration, not hard-coded.
+- English texts; texts that come from the profile are configuration, not hard-coded (also inside a
+  module: an index-grid note says the overlay's `short` name, not "SPI").
+- Extend before adding: an option on an existing module (`months`, `{year}` in `asset`, `kpi_year`)
+  is better than a new module; without the option the module must behave exactly as before, with a
+  test that says so (KEN-LVB, PER-PCL).
+- No copies: what two builders or inspectors share goes in one helper of the same file
+  (`multiplesBlock`, `noteBlocks` in `chart-builders.ts`).
 
 ### Skeletons
 

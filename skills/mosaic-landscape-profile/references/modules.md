@@ -159,7 +159,7 @@ credit): a profile does not add it.
 | `raster-tiles` | one raster (PMTiles) | `asset`, `paint`; or `variants` switched in the legend |
 | `year-tiles` | one raster per year (+ optional points per year) | `years: {'2020': path}`, `time_label`, `time_caption`, `points` |
 | `climate-grid` | yearly/seasonal climate stacks with anomalies and a cell panel | `grid` (folder), `variables`, `aggregate`, `units`, `ramp`, `anomaly` |
-| `index-grid` | a monthly index such as SPI-3 | `grid`, `stack`, `cells`, `qc`, `scale`, `range`, `ramp`, `classes` |
+| `index-grid` | a monthly index such as SPI-3, SPEI-3, SPEI-12 | `grid`, `stack`, `cells`, `months` (default `months_spi3`), `basin_series`, `basin_path` (default `[monthly]`), `qc`, `scale`, `range`, `ramp`, `classes`, `short` |
 | `style-layers` | the overlay's own MapLibre `sources` + `layers` (vector polygons/points, raster grid with points) | `sources`, `layers` |
 
 `raster-tiles` (KEN-LVB `population`):
@@ -225,6 +225,14 @@ min_zoom: 10, before: labels-start, paint: {circle-color: '#e55064', …}}`.
 `provisional_months`, `basin_series: series/spi3_basin.json`, `calibration: 1991–2020`.
 (`cells`, `stack`, `qc` are file names inside `grid`.)
 
+Several indices in one grid folder (IND-CH `spei12`): `months: months_spei12` names the entry of
+`app_meta.json` that dates this index's bands, and `basin_path: [spei12, monthly]` the keys of its
+area series when one file holds several indices (`series/spei_region.json`).
+
+Not supported yet: **seasons that cross the year** (rabi, October–February). The map draws them, but
+the cell panel adds up the months of one calendar year and the year is labelled `2023`, not
+`2023–24`. Leave such a season out of `seasons` (say so to the person) until the website handles it.
+
 `style-layers` (PER-PCL `veg_classes`): polygons coloured by a property:
 
 ```yaml
@@ -247,9 +255,9 @@ vector points (`source-layer: footprints`, `minzoom: 9`) coloured by `rh95`.
 | `kind` | A click shows | Key fields |
 |---|---|---|
 | `cell-sum` | the value of the cell and of the 3×3 block | `asset` (GeoTIFF), `title`, `cell_label`, `block_label`, `nodata_text`, `note` |
-| `class-at-point` | the class at the point (per year with `band_per_year`) | `asset`, `classes`, `band_per_year`, `title` (`{place}`), `hint`, `year`, `facts`, `area_series` (`key: value`) |
+| `class-at-point` | the class at the point (per year with `band_per_year`, or one file per year with `{year}` in `asset`) | `asset` (`query/lulc_{year}.tif`), `classes`, `band_per_year`, `title` (`{place}`), `hint`, `year`, `facts`, `area_series` (`key: value`) |
 | `annual-series` | a yearly series of the area, as chart | `series`, `path`, `title`, `unit`, `chart_title`, `note_field`, `area_name` |
-| `region-series` | a series for the region clicked (polygons) | `series`, `regions_path`, `default_region`, `polygons`, `title` (`{region}`), `unit`, `kpi_*`, `chart_title` |
+| `region-series` | a series for the region clicked (polygons) | `series`, `regions_path`, `default_region`, `polygons`, `title` (`{region}`), `unit`, `kpi_upto`, `kpi_total`, `kpi_extra`, `kpi_year` (the selected year's value), `hide_upto` (no running total: counts), `chart_title` |
 | `feature-attributes` | fields of the clicked polygon or nearest point | `layers`, `place`, `title`, `fields: [{label, value: '{FIELD|filter}'}]`, `notes` |
 | `value-at-point` | raster band values at the point | `asset`, `bands: [{band, label, unit, nodata, scale}]`, `title`, `hint`, `facts`, `note` |
 | `series-values` | named values from a JSON file | `series`, `path`, `labels_path`, `unit`, `title`, `note` |
@@ -351,7 +359,11 @@ Chapters that set the map as the reader scrolls. Required: `title`, `chapters` (
 ```
 
 - Chart builders: `seasonal-total`, `monthly-mean`, `monthly`, `annual-bars`, `class-bars` (one
-  horizontal bar per class; PER-PCL uses it for its tables).
+  horizontal bar per class; PER-PCL uses it for its tables), `class-sum` (chosen classes added up per
+  year from `{unit: {year: {class: area}}}`, with `year_labels_path` for labels such as `2017–18`,
+  `first_year`, `multiples`) and `year-lines` (lines of values matched to `years_path`, null = gap,
+  `left_out` marks years, `multiples`). IND-CH chapter "The winter crop" uses both; their options are
+  in the website's `frontend/docs/landscape-profiles.md`.
 - `steps`: chips in the chapter that switch layer, time and camera:
   `[{label: 'Active fires, 2024', layer: fire, time: {year: 2024}, camera: {...}}]`; a camera can be
   a `bounds` box; `focus` highlights one feature.
